@@ -1,0 +1,133 @@
+{
+  "task_id": "16958",
+  "generated_at": "2026-12-26T01:27:40Z",
+  "python": "3.12.16",
+  "mutants": 12,
+  "killed": 12,
+  "kill_rate": 1.0,
+  "results": [
+    {
+      "label": "heartbeat_boundary_strict",
+      "module": "app/logistics_recovery.py",
+      "description": "assign treats now - last_heartbeat_at == 120 as still fresh (> instead of >=)",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_assign_rules_and_heartbeat_boundary"
+      ]
+    },
+    {
+      "label": "stale_boundary_strict",
+      "module": "app/logistics_recovery.py",
+      "description": "diagnose STALE_DISPATCH excludes the exact 600s boundary (> instead of >=)",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_diagnose_stale_dispatch_boundary"
+      ]
+    },
+    {
+      "label": "reassign_limit_off_by_one",
+      "module": "app/logistics_recovery.py",
+      "description": "attempts == MAX_REASSIGN is sent to manual review instead of being reassigned",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_recover_manual_failure_boundary"
+      ]
+    },
+    {
+      "label": "duplicate_keep_wrong_attempt",
+      "module": "app/logistics_recovery.py",
+      "description": "duplicate cleanup always keeps the earliest PENDING attempt and ignores waybills.courier_id",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_recover_duplicate_keeps_waybill_courier_attempt"
+      ]
+    },
+    {
+      "label": "duplicate_keep_latest_fallback",
+      "module": "app/logistics_recovery.py",
+      "description": "when no PENDING attempt matches the waybill courier, keeps the latest attempt instead of the earliest",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_recover_duplicate_no_match_keeps_earliest_attempt"
+      ]
+    },
+    {
+      "label": "orphan_scope_narrowed",
+      "module": "app/logistics_recovery.py",
+      "description": "ORPHAN_WAYBILL only covers ASSIGNED/PICKED_UP/IN_TRANSIT and misses CREATED/UNASSIGNED with a ghost courier",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_diagnose_orphan_covers_all_open_statuses",
+        "tests/test_outputs.py::test_recover_orphan_open_status_ghost_courier"
+      ]
+    },
+    {
+      "label": "offline_courier_allowed",
+      "module": "app/logistics_recovery.py",
+      "description": "assign no longer rejects an OFFLINE courier",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_assign_offline_fresh_courier_rejected"
+      ]
+    },
+    {
+      "label": "pick_courier_reversed_tiebreak",
+      "module": "app/logistics_recovery.py",
+      "description": "reassign picks the most-loaded (and lexicographically largest) courier instead of the least-loaded",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_recover_reassign_tie_break_and_skips_stale_heartbeat",
+        "tests/test_outputs.py::test_recover_reassigns_least_loaded_courier",
+        "tests/test_outputs.py::test_recover_stale_dispatch_reassigns_and_logs_trigger"
+      ]
+    },
+    {
+      "label": "cursor_regression_allowed",
+      "module": "app/logistics_recovery.py",
+      "description": "save_cursor accepts a cursor smaller than the stored cursor",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_cursor_monotonic"
+      ]
+    },
+    {
+      "label": "scan_cursor_inclusive",
+      "module": "app/logistics_recovery.py",
+      "description": "scan_region uses waybill_id >= cursor so pages overlap",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_scan_region_filters_terminal_and_paginates"
+      ]
+    },
+    {
+      "label": "no_courier_log_code_wrong",
+      "module": "app/logistics_recovery.py",
+      "description": "UNASSIGN log writes the trigger code instead of NO_COURIER when no courier is reachable",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_recover_no_courier_unassigns_and_logs_no_courier"
+      ]
+    },
+    {
+      "label": "reconcile_pending_counts_all",
+      "module": "app/logistics_recovery.py",
+      "description": "reconcile counts every dispatch attempt as pending regardless of outcome",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_reconcile_counts"
+      ]
+    }
+  ]
+}

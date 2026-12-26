@@ -1,0 +1,90 @@
+{
+  "task_id": "16958",
+  "title": "物流调度故障诊断与恢复：派单停滞定位、骑手失联改派、重复派单清理与区域断点巡检",
+  "estimate_hours": 18,
+  "milestones": [
+    {
+      "id": "M1",
+      "name": "环境与表结构骨架",
+      "depends_on": [],
+      "checkpoint": "check_env（Python ≥ 3.12 / SQLite ≥ 3.35 / 关键文件齐全）与 task.yaml / instruction.md / validate_structure.py 通过",
+      "check": "python3 environment/check_env.py && python3 scripts/validate_structure.py",
+      "est_minutes": 90
+    },
+    {
+      "id": "M2",
+      "name": "派单与四类诊断",
+      "depends_on": [
+        "M1"
+      ],
+      "checkpoint": "心跳 120 等号边界、停滞 600 等号边界、四类诊断码精确（含 OPEN 状态孤儿）、(waybill_id, code) 排序稳定",
+      "check": "python3 -m pytest tests/test_outputs.py -k 'diagnose or stale or courier_lost or duplicate or orphan' -q",
+      "est_minutes": 90
+    },
+    {
+      "id": "M3",
+      "name": "重复派单清理与孤儿解绑",
+      "depends_on": [
+        "M2"
+      ],
+      "checkpoint": "只留匹配 courier_id 的 PENDING（无匹配留最早 attempt）、其余 CANCELLED_DUPLICATE、孤儿置 UNASSIGNED 且优先于改派",
+      "check": "python3 -m pytest tests/test_outputs.py -k 'duplicate or orphan or cancel' -q",
+      "est_minutes": 90
+    },
+    {
+      "id": "M4",
+      "name": "改派与人工封顶",
+      "depends_on": [
+        "M2"
+      ],
+      "checkpoint": "最少负载改派（并列按 courier_id）、跳过心跳超时骑手、无骑手 UNASSIGNED + NO_COURIER 日志、attempts>3 进 FAILED_MANUAL",
+      "check": "python3 -m pytest tests/test_outputs.py -k 'reassign or manual or no_courier' -q",
+      "est_minutes": 90
+    },
+    {
+      "id": "M5",
+      "name": "断点巡检、对账与幂等",
+      "depends_on": [
+        "M3",
+        "M4"
+      ],
+      "checkpoint": "scan_region 分页过滤终态并拒绝非法 limit、CursorRegression 单调、reconcile 八状态计数、recover 二次调用幂等",
+      "check": "python3 -m pytest tests/test_outputs.py -k 'scan or cursor or reconcile or idempotent' -q",
+      "est_minutes": 90
+    },
+    {
+      "id": "M6",
+      "name": "判分测试、变异、审计与文档",
+      "depends_on": [
+        "M4",
+        "M5"
+      ],
+      "checkpoint": "空提交失败、参考解全通过、全部变异被杀、ruff/mypy 0、审计记录与来源许可齐全",
+      "check": "sh scripts/run.sh",
+      "est_minutes": 150
+    }
+  ],
+  "edges": [
+    {"from": "M1", "to": "M2"},
+    {"from": "M2", "to": "M3"},
+    {"from": "M2", "to": "M4"},
+    {"from": "M3", "to": "M5"},
+    {"from": "M4", "to": "M5"},
+    {"from": "M4", "to": "M6"},
+    {"from": "M5", "to": "M6"}
+  ],
+  "telemetry": {
+    "fields": [
+      "milestone_id",
+      "timestamp",
+      "started_at",
+      "finished_at",
+      "wait_ms",
+      "tokens_in",
+      "tokens_out",
+      "agent_turns"
+    ],
+    "log_path": "docs/run-telemetry.jsonl",
+    "note": "每个里程碑记录开始/结束时间戳、等待时长(wait_ms)与 token 用量；缺失任一字段检查点判失败。由 scripts/run_milestones.py 按拓扑序回放检查命令写入。"
+  }
+}

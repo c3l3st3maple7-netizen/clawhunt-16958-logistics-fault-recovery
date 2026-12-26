@@ -1,0 +1,32 @@
+== [0/7] versions ==
+python 3.12.16 sqlite 3.46.1 platform Linux
+pytest 9.2.0
+ruff 0.17.6
+mypy 2.4.1 (compiled: yes)
+pyyaml 6.0.3
+== [1/7] structure check ==
+{"ok": true, "task_id": "16958", "milestones": 6, "dag_edges": 7, "acyclic": true, "telemetry_rows": 6, "mutants": 12, "checks": ["task.yaml", "instruction.md", "milestones.json+edges", "telemetry", "run.sh 100755", "SOURCES.md", "LICENSE", "PROVENANCE.md", "audit_record.json", "mutation_report.json", "environment", "ci.yml", "starter-stub", "deterministic-sql"]}
+== [2/7] empty submission must fail ==
+empty submission failed as expected (exit=1): 27 failed, 11 passed in 0.15s
+== [3/7] apply reference solution ==
+reference solution applied to <workdir>/ref
+== [4/7] mutation testing ==
+{"task_id": "16958", "generated_at": "2026-12-26T01:27:40Z", "python": "3.12.16", "mutants": 12, "killed": 12, "kill_rate": 1.0, "results": [{"label": "heartbeat_boundary_strict", "module": "app/logistics_recovery.py", "description": "assign treats now - last_heartbeat_at == 120 as still fresh (> instead of >=)", "status": "killed", "returncode": 1, "failed_tests": ["tests/test_outputs.py::test_assign_rules_and_heartbeat_boundary"]}, {"label": "stale_boundary_strict", "module": "app/logistics_recovery.py", "description": "diagnose STALE_DISPATCH excludes the exact 600s boundary (> instead of >=)", "status": "killed", "returncode": 1, "failed_tests": ["tests/test_outputs.py::test_diagnose_stale_dispatch_boundary"]}, {"label": "reassign_limit_off_by_one", "module": "app/logistics_recovery.py", "description": "attempts == MAX_REASSIGN is sent to manual review instead of being reassigned", "status": "killed", "returncode": 1, "failed_tests": ["tests/test_outputs.py::test_recover_manual_failure_boundary"]}, {"label": "duplicate_keep_wrong_attempt", "module": "app/logistics_recovery.py", "description": "duplicate cleanup always keeps the earliest PENDING attempt and ignores waybills.courier_id", "status": "killed", "returncode": 1, "failed_tests": ["tests/test_outputs.py::test_recover_duplicate_keeps_waybill_courier_attempt"]}, {"label": "duplicate_keep_latest_fallback", "module": "app/logistics_recovery.py", "description": "when no PENDING attempt matches the waybill courier, keeps the latest attempt instead of the earliest", "status": "killed", "returncode": 1, "failed_tests": ["tests/test_outputs.py::test_recover_duplicate_no_match_keeps_earliest_attempt"]}, {"label": "orphan_scope_narrowed", "module": "app/logistics_recovery.py", "description": "ORPHAN_WAYBILL only covers ASSIGNED/PICKED_UP/IN_TRANSIT and misses CREATED/UNASSIGNED with a ghost courier", "status": "killed", "returncode": 1, "failed_tests": ["tests/test_outputs.py::test_diagnose_orphan_covers_all_open_statuses", "tests/test_outputs.py::test_recover_orphan_open_status_ghost_courier"]}, {"label": "offline_courier_allowed", "module": "app/logistics_recovery.py", "description": "assign no longer rejects an OFFLINE courier", "status": "killed", "returncode": 1, "failed_tests": ["tests/test_outputs.py::test_assign_offline_fresh_courier_rejected"]}, {"label": "pick_courier_reversed_tiebreak", "module": "app/logistics_recovery.py", "description": "reassign picks the most-loaded (and lexicographically largest) courier instead of the least-loaded", "status": "killed", "returncode": 1, "failed_tests": ["tests/test_outputs.py::test_recover_reassign_tie_break_and_skips_stale_heartbeat", "tests/test_outputs.py::test_recover_reassigns_least_loaded_courier", "tests/test_outputs.py::test_recover_stale_dispatch_reassigns_and_logs_trigger"]}, {"label": "cursor_regression_allowed", "module": "app/logistics_recovery.py", "description": "save_cursor accepts a cursor smaller than the stored cursor", "status": "killed", "returncode": 1, "failed_tests": ["tests/test_outputs.py::test_cursor_monotonic"]}, {"label": "scan_cursor_inclusive", "module": "app/logistics_recovery.py", "description": "scan_region uses waybill_id >= cursor so pages overlap", "status": "killed", "returncode": 1, "failed_tests": ["tests/test_outputs.py::test_scan_region_filters_terminal_and_paginates"]}, {"label": "no_courier_log_code_wrong", "module": "app/logistics_recovery.py", "description": "UNASSIGN log writes the trigger code instead of NO_COURIER when no courier is reachable", "status": "killed", "returncode": 1, "failed_tests": ["tests/test_outputs.py::test_recover_no_courier_unassigns_and_logs_no_courier"]}, {"label": "reconcile_pending_counts_all", "module": "app/logistics_recovery.py", "description": "reconcile counts every dispatch attempt as pending regardless of outcome", "status": "killed", "returncode": 1, "failed_tests": ["tests/test_outputs.py::test_reconcile_counts"]}]}
+== [5/7] reference pytest -v ==
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0
+rootdir: <task>
+configfile: pyproject.toml
+plugins: anyio-4.16.0, asyncio-1.5.0, hypothesis-6.170.28, cov-7.1.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collected 38 items
+
+tests/test_outputs.py ......................................             [100%]
+
+============================== 38 passed in 0.16s ==============================
+== [6/7] ruff ==
+All checks passed!
+== [7/7] mypy ==
+Success: no issues found in 2 source files
+ALL GATES PASSED
+{"ok": true, "task_id": "16958", "milestones": 6, "dag_edges": 7, "acyclic": true, "telemetry_rows": 6, "mutants": 12, "checks": ["task.yaml", "instruction.md", "milestones.json+edges", "telemetry", "run.sh 100755", "SOURCES.md", "LICENSE", "PROVENANCE.md", "audit_record.json", "mutation_report.json", "environment", "ci.yml", "starter-stub", "deterministic-sql"]}
